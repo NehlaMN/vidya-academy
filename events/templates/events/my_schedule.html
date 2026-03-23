@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+
+{% block title %}My Schedule - Vidya Events{% endblock %}
+
+{% block content %}
+<h1 style="margin-bottom: 2rem;">My Activity Schedule</h1>
+
+{% if registrations %}
+<div class="card" style="padding: 0; overflow: hidden;">
+    <table style="width: 100%; border-collapse: collapse; text-align: left;">
+        <thead>
+            <tr style="background: rgba(15, 23, 42, 0.8); border-bottom: 1px solid var(--glass-border);">
+                <th style="padding: 1rem 1.5rem; font-weight: 600; color: var(--text-muted);">Date & Time</th>
+                <th style="padding: 1rem 1.5rem; font-weight: 600; color: var(--text-muted);">Event</th>
+                <th style="padding: 1rem 1.5rem; font-weight: 600; color: var(--text-muted);">Location</th>
+                <th style="padding: 1rem 1.5rem; font-weight: 600; color: var(--text-muted);">Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for reg in registrations %}
+            <tr style="border-bottom: 1px solid var(--glass-border);">
+                <td style="padding: 1rem 1.5rem;">
+                    <div style="font-weight: 600;">{{ reg.event.date|date:"M j, Y" }}</div>
+                    <div style="color: var(--text-muted); font-size: 0.875rem;">{{ reg.event.time|time:"g:i A" }}</div>
+                </td>
+                <td style="padding: 1rem 1.5rem;">
+                    <span class="badge" style="font-size: 0.75rem; margin-bottom: 0.25rem;">{{ reg.event.category }}</span><br>
+                    <strong>{{ reg.event.title }}</strong>
+                </td>
+                <td style="padding: 1rem 1.5rem;">{{ reg.event.location }}</td>
+                <td style="padding: 1rem 1.5rem; display: flex; gap: 0.5rem;">
+                    <a href="{% url 'event_detail' reg.event.id %}" class="btn" style="padding: 0.4rem 0.8rem; font-size: 0.875rem;">View</a>
+                    <form action="{% url 'unregister_event' reg.event.id %}" method="post" onsubmit="return confirm('Are you sure you want to unregister from this event?');" style="display: inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger" style="padding: 0.4rem 0.8rem; font-size: 0.875rem; background: transparent; border: 1px solid var(--danger); color: var(--danger);">
+                            Unregister
+                        </button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="card" style="text-align: center; padding: 4rem 2rem;">
+    <h2 style="margin-top: 0; color: var(--text-muted);">Your schedule is clear!</h2>
+    <p style="margin-bottom: 2rem;">You haven't registered for any upcoming events yet.</p>
+    <a href="{% url 'event_list' %}" class="btn">Browse Activities</a>
+</div>
+{% endif %}
+{% endblock %}

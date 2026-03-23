@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+
+{% block title %}Past Event Results - Vidya Events{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+    <h1>Past Event Results</h1>
+    <p style="color: var(--text-muted); font-size: 1.1rem;">See the amazing achievements from previous activities.</p>
+</div>
+
+{% if events %}
+<div class="grid">
+    {% for event in events %}
+    <div class="card">
+        <div style="display: flex; justify-content: space-between; margin-bottom: 1rem;">
+            <span class="badge">{{ event.category }}</span>
+            <span class="badge badge-full" style="background: rgba(148, 163, 184, 0.1); border-color: rgba(148, 163, 184, 0.2); color: #94a3b8;">Completed</span>
+        </div>
+        
+        <h2 style="margin-top: 0; margin-bottom: 0.5rem;">{{ event.title }}</h2>
+        
+        {% if event.winners %}
+        <div style="background: rgba(234, 179, 8, 0.1); border: 1px solid rgba(234, 179, 8, 0.2); padding: 0.75rem; border-radius: 8px; margin-bottom: 1rem;">
+            <div style="color: #eab308; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; margin-bottom: 0.25rem;">🏆 Winners</div>
+            <div style="font-weight: 600; color: #fef08a;">{{ event.winners }}</div>
+        </div>
+        {% endif %}
+        
+        <p style="color: var(--text-muted); margin-bottom: 1.5rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
+            {{ event.results_summary|default:event.description }}
+        </p>
+        
+        <div style="margin-bottom: 1.5rem; font-size: 0.9rem; color: #cbd5e1;">
+            <div style="margin-bottom: 0.25rem;">📅 Held on {{ event.date|date:"F j, Y" }}</div>
+        </div>
+        
+        <a href="{% url 'event_detail' event.id %}" class="btn" style="width: 100%; text-align: center; box-sizing: border-box; background: transparent; border: 1px solid var(--accent); color: var(--accent);">View Full Results</a>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="card" style="text-align: center; padding: 4rem 2rem;">
+    <h2 style="margin-top: 0; color: var(--text-muted);">No results published yet.</h2>
+    <p>Past events will appear here once their results are finalized and published.</p>
+</div>
+{% endif %}
+{% endblock %}

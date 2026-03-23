@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+
+{% block title %}Upcoming Events - Vidya Events{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+    <div>
+        <h1>Upcoming Activities</h1>
+        <p style="color: var(--text-muted); font-size: 1.1rem;">Discover and register for amazing extracurriculars.</p>
+    </div>
+    <a href="{% url 'past_events' %}" class="btn" style="background: transparent; border: 1px solid var(--accent); color: var(--accent);">View Past Results</a>
+</div>
+
+{% if events %}
+<div class="grid">
+    {% for event in events %}
+    <div class="card">
+        <div style="display: flex; justify-content: space-between; margin-bottom: 1rem;">
+            <span class="badge">{{ event.category }}</span>
+            {% if event.is_full %}
+                <span class="badge badge-full">Slots Full</span>
+            {% else %}
+                <span class="badge badge-open">Available</span>
+            {% endif %}
+        </div>
+        
+        <h2 style="margin-top: 0; margin-bottom: 0.5rem;">{{ event.title }}</h2>
+        <p style="color: var(--text-muted); margin-bottom: 1.5rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
+            {{ event.description }}
+        </p>
+        
+        <div style="margin-bottom: 1.5rem; font-size: 0.9rem; color: #cbd5e1;">
+            <div style="margin-bottom: 0.5rem;">📅 {{ event.date|date:"F j, Y" }} at {{ event.time|time:"g:i A" }}</div>
+            <div>📍 {{ event.location }}</div>
+        </div>
+        
+        <a href="{% url 'event_detail' event.id %}" class="btn" style="width: 100%; text-align: center; box-sizing: border-box;">View Details</a>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="card" style="text-align: center; padding: 4rem 2rem;">
+    <h2 style="margin-top: 0; color: var(--text-muted);">No upcoming events at the moment.</h2>
+    <p>Check back later for new activities!</p>
+</div>
+{% endif %}
+{% endblock %}

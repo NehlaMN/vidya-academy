@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+
+{% block title %}Login - Vidya Events{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 450px; margin: 4rem auto; text-align: center;">
+    <h2 style="margin-top: 0; margin-bottom: 2rem;">Welcome Back</h2>
+    
+    <form method="post" style="text-align: left;">
+        {% csrf_token %}
+        {{ form.as_p }}
+        
+        <button type="submit" class="btn" style="width: 100%; padding: 1rem; font-size: 1.1rem; margin-top: 1rem;">Log In</button>
+    </form>
+    
+    <p style="margin-top: 2rem; color: var(--text-muted);">
+        Don't have an account? <a href="{% url 'signup' %}" style="color: var(--accent); text-decoration: none;">Sign up here</a>
+    </p>
+</div>
+{% endblock %}

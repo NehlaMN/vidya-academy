@@ -1,0 +1,128 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ event.title }} - Vidya Events{% endblock %}
+
+{% block content %}
+<a href="{% url 'event_list' %}" style="color: var(--text-muted); text-decoration: none; display: inline-block; margin-bottom: 1rem;">
+    &larr; Back to Events
+</a>
+
+<div class="card" style="max-width: 800px; margin: 0 auto;">
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem;">
+        <span class="badge" style="font-size: 1rem;">{{ event.category }}</span>
+        {% if event.date < today %}
+            <span class="badge badge-full" style="font-size: 1rem; padding: 0.5rem 1rem; background: rgba(148, 163, 184, 0.1); border-color: rgba(148, 163, 184, 0.2); color: #94a3b8;">Event Completed</span>
+        {% elif is_full %}
+            <span class="badge badge-full" style="font-size: 1rem; padding: 0.5rem 1rem;">Registration Closed (Full)</span>
+        {% else %}
+            <span class="badge badge-open" style="font-size: 1rem; padding: 0.5rem 1rem;">Slots Available</span>
+        {% endif %}
+    </div>
+
+    <h1 style="font-size: 2.5rem; margin-top: 0.5rem; margin-bottom: 1.5rem;">{{ event.title }}</h1>
+    
+    <div style="background: rgba(15, 23, 42, 0.5); padding: 1.5rem; border-radius: 12px; margin-bottom: 2rem; display: flex; gap: 2rem; flex-wrap: wrap;">
+        <div>
+            <div style="color: var(--text-muted); font-size: 0.875rem; margin-bottom: 0.25rem;">Date</div>
+            <div style="font-weight: 600; font-size: 1.1rem;">{{ event.date|date:"F j, Y" }}</div>
+        </div>
+        <div>
+            <div style="color: var(--text-muted); font-size: 0.875rem; margin-bottom: 0.25rem;">Time</div>
+            <div style="font-weight: 600; font-size: 1.1rem;">{{ event.time|time:"g:i A" }}</div>
+        </div>
+        <div>
+            <div style="color: var(--text-muted); font-size: 0.875rem; margin-bottom: 0.25rem;">Location</div>
+            <div style="font-weight: 600; font-size: 1.1rem;">{{ event.location }}</div>
+        </div>
+        <div>
+            <div style="color: var(--text-muted); font-size: 0.875rem; margin-bottom: 0.25rem;">Capacity</div>
+            <div style="font-weight: 600; font-size: 1.1rem;">{{ event.registration_set.count }} / {{ event.capacity }}</div>
+        </div>
+    </div>
+
+    <div style="margin-bottom: 2rem;">
+        <h3 style="color: var(--accent); margin-bottom: 1rem;">About this Event</h3>
+        <p style="line-height: 1.7; font-size: 1.1rem; color: #cbd5e1;">{{ event.description|linebreaksbr }}</p>
+    </div>
+
+    {% if event.is_published and event.results_summary %}
+    <div style="background: rgba(30, 41, 59, 0.5); border: 1px solid var(--accent); padding: 2rem; border-radius: 16px; margin-bottom: 3rem; position: relative; overflow: hidden;">
+        <div style="position: absolute; top: -10px; right: -10px; font-size: 5rem; opacity: 0.1; transform: rotate(15deg);">🏆</div>
+        <h2 style="color: var(--accent); margin-top: 0; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem;">
+            Event Results
+        </h2>
+        
+        {% if event.winners %}
+        <div style="margin-bottom: 1.5rem;">
+            <div style="color: var(--text-muted); font-size: 0.875rem; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.5rem;">Winners</div>
+            <div style="font-size: 1.5rem; font-weight: 700; color: #fef08a;">{{ event.winners }}</div>
+        </div>
+        {% endif %}
+        
+        <div>
+            <div style="color: var(--text-muted); font-size: 0.875rem; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.5rem;">Summary</div>
+            <p style="line-height: 1.7; font-size: 1.1rem; color: #cbd5e1; margin: 0;">{{ event.results_summary|linebreaksbr }}</p>
+        </div>
+    </div>
+    {% endif %}
+
+    <div style="border-top: 1px solid var(--glass-border); padding-top: 2rem;">
+        {% if event.date < today %}
+            <div style="text-align: center; color: var(--text-muted);">
+                <p>Registration for this event has ended.</p>
+                {% if not event.is_published %}
+                    <p style="font-size: 0.9rem;">Results will be published here soon!</p>
+                {% endif %}
+            </div>
+        {% elif user.is_authenticated %}
+            {% if is_registered %}
+                <div style="text-align: center;">
+                    <div style="background: rgba(34, 197, 94, 0.1); border: 1px solid rgba(34, 197, 94, 0.2); padding: 1.5rem; border-radius: 12px; margin-bottom: 1.5rem;">
+                        <p style="color: #4ade80; font-weight: 600; margin-bottom: 1rem; font-size: 1.1rem;">✓ You are registered for this event</p>
+                        <form action="{% url 'unregister_event' event.id %}" method="post" onsubmit="return confirm('Are you sure you want to unregister from this event?');">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-danger" style="padding: 0.75rem 2rem; font-size: 1rem; background: transparent; border: 1px solid var(--danger); color: var(--danger);">
+                                Leave Event
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            {% elif is_full %}
+                <div style="text-align: center;">
+                    <button class="btn btn-danger" disabled style="opacity: 0.8; cursor: not-allowed; padding: 1rem 3rem; font-size: 1.1rem;">Event is Full</button>
+                </div>
+            {% else %}
+                <h3 style="color: var(--accent); margin-bottom: 1rem;">Complete Registration</h3>
+                <form action="{% url 'register_event' event.id %}" method="post">
+                    {% csrf_token %}
+                    
+                    <div class="grid" style="margin-bottom: 1.5rem;">
+                        {% for field in form %}
+                            <div>
+                                {{ field.label_tag }}
+                                {{ field }}
+                                {% if field.errors %}
+                                    <div style="color: var(--danger); font-size: 0.875rem; margin-top: -1rem; margin-bottom: 1rem;">
+                                        {% for error in field.errors %}
+                                            <span>{{ error }}</span>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        {% endfor %}
+                    </div>
+                    
+                    <div style="text-align: center;">
+                        <button type="submit" class="btn" style="padding: 1rem 3rem; font-size: 1.1rem;">Confirm Registration</button>
+                    </div>
+                </form>
+            {% endif %}
+        {% else %}
+            <div style="text-align: center;">
+                <p style="margin-bottom: 1rem;">You need to be logged in to register for events.</p>
+                <a href="{% url 'login' %}?next={{ request.path }}" class="btn">Login to Register</a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
